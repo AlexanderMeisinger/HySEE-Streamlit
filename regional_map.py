@@ -6,7 +6,7 @@ import json
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from shapely.geometry import shape
+from shapely.geometry import MultiLineString, shape
 import streamlit as st
 import xarray as xr
 
@@ -79,6 +79,29 @@ def read_network(source, data):
     return edges
 
 
+# Keep the highlight tied to the model region across metrics and scenarios.
+HATCHED_REGION = "RO.39_1_AC"
+
+
+def hatch_coordinates(geometry):
+    """Clip diagonal strokes to the region, including islands and holes."""
+    polygon = shape(geometry)
+    west, south, east, north = polygon.bounds
+    rise = (east - west) * np.cos(np.radians((south + north) / 2))
+    strokes = MultiLineString([
+        [(west, y), (east, y + rise)]
+        for y in np.arange(south - rise, north, 0.1)
+    ])
+    lon, lat = [], []
+    clipped = strokes.intersection(polygon)
+    for part in getattr(clipped, "geoms", [clipped]):
+        if part.geom_type == "LineString":
+            x, y = part.xy
+            lon.extend([*x, None])
+            lat.extend([*y, None])
+    return lon, lat
+
+
 def build_spatial_map(data, geojson, edges, regions, network, nodes, metrics=None, basemap=DEFAULT_BASEMAP):
     """Compose region shading, capacity-scaled edges and potential-scaled nodes."""
     # Plotly <5.24 uses Mapbox trace names and the matching layout key.
@@ -110,6 +133,13 @@ def build_spatial_map(data, geojson, edges, regions, network, nodes, metrics=Non
                 hoverinfo="skip" if regions == "Nothing" else None,
                 name="Regions",
             ))
+            if HATCHED_REGION in names:
+                lon, lat = hatch_coordinates(features[names.index(HATCHED_REGION)]["geometry"])
+                fig.add_trace(scatter(
+                    lon=lon, lat=lat, mode="lines", name=HATCHED_REGION,
+                    line={"color": "#253746", "width": 1.5}, opacity=0.7,
+                    hoverinfo="skip", showlegend=False,
+                ))
     if network != "Nothing" and edges is not None:
         carriers = ["H2"] if network == "Hydrogen Network" else ["AC", "DC"]
         selected = edges[edges.carrier.isin(carriers) & edges.bus0.isin(data.region) & edges.bus1.isin(data.region) & edges.capacity_gw.ge(MIN_MAP_VALUE)]
