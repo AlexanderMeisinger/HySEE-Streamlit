@@ -144,7 +144,7 @@ with st.sidebar:
     ) [data-testid="stImage"] {
         margin-left: auto;
         margin-right: auto;
-        transform: translateX(-75px);
+        transform: translateX(-50px);
     }
     </style>
     """, unsafe_allow_html=True)
