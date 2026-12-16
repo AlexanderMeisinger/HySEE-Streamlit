@@ -151,7 +151,7 @@ with st.sidebar:
 
         st.markdown(
             f'<div style="text-align:center; margin-bottom:20px; '
-            f'transform:translateX(-25px);">'
+            f'transform:translateX(-35px);">'
             f'<img src="data:image/png;base64,{image}" width="{width}">'
             '</div>',
             unsafe_allow_html=True,
