@@ -17,6 +17,7 @@ import holoviews as hv
 import datetime
 import hvplot.pandas
 import plotly.express as px
+import base64
 from PIL import Image
 from regional_map import model_countries, render_regional_map
 
@@ -137,28 +138,23 @@ with st.sidebar:
              We acknowledge funding from the European Climate Initiative (EUKI) and the German Federal Ministry for the Environment, Climate Action, Nature Conservation and Nuclear Safety.
              """)
 
-    st.markdown("""
-    <style>
-    [data-testid="stVerticalBlock"]:has(#partner-logos):not(
-        :has([data-testid="stVerticalBlock"] #partner-logos)
-    ) [data-testid="stImage"] {
-        margin-left: auto;
-        margin-right: auto;
-        transform: translateX(0px);
-    }
-    </style>
-    """, unsafe_allow_html=True)
-
-    st.markdown("<div style='height:235px'></div>",
+        st.markdown("<div style='height:235px'></div>",
                 unsafe_allow_html=True)
 
-    with st.container():
-        st.markdown('<span id="partner-logos"></span>',
-                    unsafe_allow_html=True)
+        for name, width in [
+            ("OTH-logo.png", 100),
+            ("BGH2A-logo.png", 100),
+            ("TUCN-logo.png", 140),
+        ]:
+            with open(name, "rb") as file:
+                image = base64.b64encode(file.read()).decode()
 
-        st.image("OTH-logo.png", width=100)
-        st.image("BGH2A-logo.png", width=100)
-        st.image("TUCN-logo.png", width=140)
+            st.markdown(
+                f'<div style="text-align:center; margin-bottom:20px;">'
+                f'<img src="data:image/png;base64,{image}" width="{width}">'
+                '</div>',
+                unsafe_allow_html=True,
+            )
 
 ## PAGES
 
