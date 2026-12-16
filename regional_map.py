@@ -25,6 +25,16 @@ MIN_MAP_VALUE = 0.01  # hide connections and nodes that would show as 0.00
 HIDDEN_METRICS = {'hydrogen_storage', 'solar_potential', 'wind_potential'}  # prepared, but not offered in the app
 
 
+# Display text for metrics whose wording differs from the prepared report.
+DEFINITION_OVERRIDES = {
+    "hydrogen_production": (
+        "Annual hydrogen production based on available electrolyser capacity, "
+        "infrastructure and renewable energy supply."
+    ),
+    "hydrogen_export": "Annual hydrogen export, attributed to the respective region.",
+}
+
+
 def read_regions(source):
     """Read WGS84 polygons keyed by the PyPSA region name."""
     content = source.read() if hasattr(source, "read") else Path(source).read_text()
@@ -346,4 +356,5 @@ def render_model_results(bundles, country, basemap=DEFAULT_BASEMAP, definitions_
             for key, value in report.data_vars.items():
                 if key in HIDDEN_METRICS:
                     continue
-                st.write(f"**{value.attrs['label']}:** {value.attrs['definition']}")
+                definition = DEFINITION_OVERRIDES.get(key, value.attrs['definition'])
+                st.write(f"**{value.attrs['label']}:** {definition}")
