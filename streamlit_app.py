@@ -138,7 +138,7 @@ with st.sidebar:
              We acknowledge funding from the European Climate Initiative (EUKI) and the German Federal Ministry for the Environment, Climate Action, Nature Conservation and Nuclear Safety.
              """)
 
-    st.markdown("<div style='height:235px'></div>",
+    st.markdown("<div style='height:300px'></div>",
             unsafe_allow_html=True)
 
     for name, width in [
@@ -150,7 +150,8 @@ with st.sidebar:
             image = base64.b64encode(file.read()).decode()
 
         st.markdown(
-            f'<div style="text-align:center; margin-bottom:20px;">'
+            f'<div style="text-align:center; margin-bottom:20px; '
+            f'transform:translateX(-25px);">'
             f'<img src="data:image/png;base64,{image}" width="{width}">'
             '</div>',
             unsafe_allow_html=True,
