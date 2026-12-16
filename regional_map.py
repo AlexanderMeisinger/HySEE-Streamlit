@@ -6,7 +6,7 @@ import json
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from shapely.geometry import shape
+from shapely.geometry import MultiLineString, shape
 import streamlit as st
 import xarray as xr
 
@@ -79,6 +79,29 @@ def read_network(source, data):
     return edges
 
 
+# Keep the highlight tied to the model region across metrics and scenarios.
+HATCHED_REGION = "RO.39_1_AC"
+
+
+def hatch_coordinates(geometry):
+    """Clip diagonal strokes to the region, including islands and holes."""
+    polygon = shape(geometry)
+    west, south, east, north = polygon.bounds
+    rise = (east - west) * np.cos(np.radians((south + north) / 2))
+    strokes = MultiLineString([
+        [(west, y), (east, y + rise)]
+        for y in np.arange(south - rise, north, 0.1)
+    ])
+    lon, lat = [], []
+    clipped = strokes.intersection(polygon)
+    for part in getattr(clipped, "geoms", [clipped]):
+        if part.geom_type == "LineString":
+            x, y = part.xy
+            lon.extend([*x, None])
+            lat.extend([*y, None])
+    return lon, lat
+
+
 def build_spatial_map(data, geojson, edges, regions, network, nodes, metrics=None, basemap=DEFAULT_BASEMAP):
     """Compose region shading, capacity-scaled edges and potential-scaled nodes."""
     # Plotly <5.24 uses Mapbox trace names and the matching layout key.
@@ -110,6 +133,13 @@ def build_spatial_map(data, geojson, edges, regions, network, nodes, metrics=Non
                 hoverinfo="skip" if regions == "Nothing" else None,
                 name="Regions",
             ))
+            if HATCHED_REGION in names:
+                lon, lat = hatch_coordinates(features[names.index(HATCHED_REGION)]["geometry"])
+                fig.add_trace(scatter(
+                    lon=lon, lat=lat, mode="lines", name=HATCHED_REGION,
+                    line={"color": "#253746", "width": 1.5}, opacity=0.7,
+                    hoverinfo="skip", showlegend=False,
+                ))
     if network != "Nothing" and edges is not None:
         carriers = ["H2"] if network == "Hydrogen Network" else ["AC", "DC"]
         selected = edges[edges.carrier.isin(carriers) & edges.bus0.isin(data.region) & edges.bus1.isin(data.region) & edges.capacity_gw.ge(MIN_MAP_VALUE)]
@@ -285,10 +315,12 @@ def render_model_results(bundles, country, basemap=DEFAULT_BASEMAP, definitions_
     energy_options = ['Nothing', *[key for key, (_, _, unit) in metrics.items() if 'Wh' in unit and key not in HIDDEN_METRICS]]
     capacity_options = ['Nothing', *[key for key, (_, _, unit) in metrics.items() if 'Wh' not in unit and key not in HIDDEN_METRICS]]
     format_metric = lambda key: metrics[key][1].removesuffix(f" ({metrics[key][2]})") if key in metrics else key
-    col1, col2, col3 = st.columns(3)
+    #col1, col2, col3 = st.columns(3)
+    col1, col3 = st.columns(2)
     regions = col1.selectbox('Energy', energy_options, index=min(1, len(energy_options) - 1), format_func=format_metric)
     # The hydrogen network is left out: every region exports directly, so the model builds no pipelines.
-    network = col2.selectbox('Network', ['Nothing', 'Electricity Network'], index=1)
+    #network = col2.selectbox('Network', ['Nothing', 'Electricity Network'], index=1)
+    network = 'Nothing'
     # The list heading already says "Capacity", so the word is dropped from its entries.
     nodes = col3.selectbox('Capacity', capacity_options, format_func=lambda key: format_metric(key).replace(' capacity', ''),
                            index=capacity_options.index('electrolyser_capacity') if 'electrolyser_capacity' in capacity_options else min(1, len(capacity_options) - 1))

@@ -49,9 +49,10 @@ with st.sidebar:
     
     st.title("HySEE – Hydrogen in Southeast Europe")
 
-    st.markdown("""
-        **Institute for Energy Networks and Energy Storage, OTH Regensburg**
-    """)
+    st.markdown(
+    "<div style='height: 15px;'></div>",
+    unsafe_allow_html=True
+    )
 
     spatial_countries = model_countries()
     pages = [
@@ -127,12 +128,37 @@ with st.sidebar:
 
     with st.expander("About"):
          st.write("""
+             HySEE – Hydrogen in Southeast Europe (12/2025 – 12/2027) supports the development of a renewable hydrogen market in Bulgaria and Romania and a South-Eastern Hydrogen Corridor supplying Central Europe. It is implemented by OTH Regensburg, Bulgarian Hydrogen, Fuel Cells and Energy Storage Association (BGH2A), and the Technical University of Cluj-Napoca (TUCN).
+             
              All results were created using the open energy system model PyPSA-Earth. The model covers all energy sectors including
              electricity, buildings, transport, agriculture and industry at high spatio-temporal resolution. The code for the energy model and for data preparation is available on
              [Github-Model](https://github.com/AlexanderMeisinger/pypsa-earth/tree/hysee) and [Github-Preparation](https://github.com/AlexanderMeisinger/HySEE-Preparation).
 
              We acknowledge funding from the European Climate Initiative (EUKI) and the German Federal Ministry for the Environment, Climate Action, Nature Conservation and Nuclear Safety.
              """)
+
+    st.markdown("""
+    <style>
+    [data-testid="stVerticalBlock"]:has(#partner-logos):not(
+        :has([data-testid="stVerticalBlock"] #partner-logos)
+    ) [data-testid="stImage"] {
+        margin-left: auto;
+        margin-right: auto;
+        transform: translateX(-75px);
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    st.markdown("<div style='height:235px'></div>",
+                unsafe_allow_html=True)
+
+    with st.container():
+        st.markdown('<span id="partner-logos"></span>',
+                    unsafe_allow_html=True)
+
+        st.image("OTH-logo.png", width=100)
+        st.image("BGH2A-logo.png", width=100)
+        st.image("TUCN-logo.png", width=140)
 
 ## PAGES
 
