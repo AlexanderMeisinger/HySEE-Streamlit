@@ -138,23 +138,23 @@ with st.sidebar:
              We acknowledge funding from the European Climate Initiative (EUKI) and the German Federal Ministry for the Environment, Climate Action, Nature Conservation and Nuclear Safety.
              """)
 
-        st.markdown("<div style='height:235px'></div>",
-                unsafe_allow_html=True)
+    st.markdown("<div style='height:235px'></div>",
+            unsafe_allow_html=True)
 
-        for name, width in [
-            ("OTH-logo.png", 100),
-            ("BGH2A-logo.png", 100),
-            ("TUCN-logo.png", 140),
-        ]:
-            with open(name, "rb") as file:
-                image = base64.b64encode(file.read()).decode()
+    for name, width in [
+        ("OTH-logo.png", 100),
+        ("BGH2A-logo.png", 100),
+        ("TUCN-logo.png", 140),
+    ]:
+        with open(name, "rb") as file:
+            image = base64.b64encode(file.read()).decode()
 
-            st.markdown(
-                f'<div style="text-align:center; margin-bottom:20px;">'
-                f'<img src="data:image/png;base64,{image}" width="{width}">'
-                '</div>',
-                unsafe_allow_html=True,
-            )
+        st.markdown(
+            f'<div style="text-align:center; margin-bottom:20px;">'
+            f'<img src="data:image/png;base64,{image}" width="{width}">'
+            '</div>',
+            unsafe_allow_html=True,
+        )
 
 ## PAGES
 
